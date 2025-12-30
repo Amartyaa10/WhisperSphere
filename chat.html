@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="beige">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Spill — WhisperSphere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f5f0e8;
+      --bg-gradient: linear-gradient(135deg, #f5f0e8 0%, #efe8dd 50%, #e8dfce 100%);
+      --text: #2a1a3c;
+      --text-muted: #6b5b7a;
+      --accent: #ff2e63;
+      --accent2: #00f0ff;
+      --accent3: #ffd60a;
+      --accent4: #9d4edd;
+      --card: rgba(255,245,235,0.94);
+      --glow: rgba(255,46,99,0.45);
+    }
+    [data-theme="dark"] {
+      --bg: #1a0f24;
+      --bg-gradient: linear-gradient(135deg, #1a0f24 0%, #2a1a3c 50%, #3a2554 100%);
+      --text: #f0e6ff;
+      --text-muted: #b0a0cc;
+      --accent: #ff4d88;
+      --accent2: #00eaff;
+      --accent3: #ffe066;
+      --accent4: #c084fc;
+      --card: rgba(40,25,60,0.90);
+      --glow: rgba(255,77,136,0.55);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text);
+      min-height: 100vh;
+      transition: all 0.7s ease;
+    }
+
+    /* FIXED HEADER - ALWAYS AT TOP */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 1.4rem 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(245, 240, 232, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      z-index: 1000;
+      border-bottom: 1px solid rgba(157, 78, 221, 0.15);
+      transition: all 0.3s ease;
+    }
+    [data-theme="dark"] header {
+      background: rgba(26, 15, 36, 0.88);
+      border-bottom: 1px solid rgba(192, 132, 252, 0.2);
+    }
+
+    .logo-container { position: relative; display: inline-block; }
+    .logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.9rem;
+      font-weight: 800;
+      letter-spacing: -1.2px;
+      background: linear-gradient(45deg, #ff2e63, #00f0ff, #ffd60a, #9d4edd, #ff2e63);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      background-size: 400% 400%;
+      animation: acidTrip 10s ease infinite, glitch 2.5s infinite;
+      text-shadow: 
+        0 0 14px #ff2e63cc,
+        0 0 28px #00f0ffaa,
+        0 0 48px #ffd60a88,
+        0 0 70px #9d4edd77;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 0 20px rgba(255,46,99,0.7));
+      padding: 0 0.4em;
+    }
+    .logo-glow {
+      position: absolute;
+      inset: -35% -55%;
+      background: radial-gradient(circle at 45% 50%, 
+        rgba(255,46,99,0.5) 0%, 
+        rgba(0,240,255,0.4) 40%, 
+        rgba(255,214,10,0.3) 70%, 
+        transparent);
+      filter: blur(32px);
+      opacity: 0.9;
+      z-index: 1;
+      border-radius: 50%;
+      animation: pulseGlow 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes acidTrip { 0%,100% {background-position:0% 50%;} 50% {background-position:100% 50%;} }
+    @keyframes glitch {
+      0%,100% { transform: translate(0); }
+      20% { transform: translate(-5px, 3px); }
+      40% { transform: translate(5px, -3px); }
+      60% { transform: translate(-4px, 4px); }
+      80% { transform: translate(4px, -2px); }
+    }
+    @keyframes pulseGlow { 0%,100% { transform: scale(1.05); opacity: 0.7; } 50% { transform: scale(1.3); opacity: 1; } }
+
+    nav a {
+      color: var(--text);
+      text-decoration: none;
+      margin-left: 2.6rem;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    nav a:hover { color: var(--accent); }
+    .theme-toggle {
+      background: none;
+      border: none;
+      font-size: 1.7rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 1.5rem 5%;
+      padding-top: 120px; /* Space for fixed header */
+      min-height: calc(100vh - 120px);
+    }
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 3.8rem;
+      background: linear-gradient(90deg, #ff2e63, #00f0ff, #ffd60a, #9d4edd);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 1.8rem;
+    }
+
+    .chat-wrapper {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      border: 2px solid var(--accent4);
+      border-radius: 30px;
+      height: 72vh;
+      max-height: 800px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 22px 80px rgba(157,78,221,0.35);
+      margin: 2rem 0;
+    }
+    .chat-header {
+      padding: 1.5rem 2.2rem;
+      background: linear-gradient(90deg, #9d4edd, #ff2e63, #00f0ff);
+      background-size: 200%;
+      animation: headerFlow 12s linear infinite;
+      color: white;
+      font-weight: 700;
+      font-size: 1.35rem;
+    }
+    @keyframes headerFlow { 0% {background-position:0% 50%;} 50% {background-position:100% 50%;} 100% {background-position:0% 50%;} }
+
+    .chat-body {
+      flex: 1;
+      padding: 2rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .message {
+      max-width: 82%;
+      padding: 1.2rem 1.8rem;
+      border-radius: 24px;
+      font-size: 1.12rem;
+      line-height: 1.6;
+    }
+    .user {
+      align-self: flex-end;
+      background: #ffd60a;
+      color: #1a0f24;
+      border-bottom-right-radius: 8px;
+    }
+    .bot {
+      align-self: flex-start;
+      background: linear-gradient(135deg, #9d4edd, #ff2e63);
+      color: white;
+      border-bottom-left-radius: 8px;
+    }
+
+    .chat-input-area {
+      padding: 1.5rem 2rem;
+      border-top: 1px solid rgba(157,78,221,0.35);
+      display: flex;
+      gap: 1.3rem;
+    }
+    #chatInput {
+      flex: 1;
+      padding: 1.3rem 2rem;
+      border: 2px solid var(--accent2);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      color: var(--text);
+      outline: none;
+      font-size: 1.12rem;
+      transition: all 0.3s;
+    }
+    #chatInput:focus { border-color: var(--accent3); box-shadow: 0 0 0 3px rgba(255,214,10,0.3); }
+    #sendBtn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      border: none;
+      font-size: 1.9rem;
+      cursor: pointer;
+      transition: all 0.35s;
+    }
+    #sendBtn:hover { transform: scale(1.18); background: var(--accent2); color: #1a0f24; }
+
+    footer {
+      text-align: center;
+      padding: 5rem 0 3rem;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      letter-spacing: 0.6px;
+    }
+    footer .creators {
+      margin-top: 1.4rem;
+      font-size: 1.35rem;
+      background: linear-gradient(90deg, #ff2e63, #00f0ff, #ffd60a, #9d4edd);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-container">
+    <div class="logo">WhisperSphere</div>
+    <div class="logo-glow"></div>
+  </div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="chat.html">Spill</a>
+  </nav>
+  <button class="theme-toggle" id="themeToggle">🌙</button>
+</header>
+
+<div class="container">
+  <h1>go ahead… I'm here</h1>
+
+  <div class="chat-wrapper">
+    <div class="chat-header">no filter • no exit</div>
+    <div class="chat-body" id="chatBody">
+      <div class="message bot">hey...<br>whatever ugly, broken, shameful thing is chewing at you right now —<br>just drop it here.<br>i'm not going anywhere.</div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chatInput" placeholder="type whatever is rotting inside you..." autocomplete="off"/>
+      <button id="sendBtn">→</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  2025 — a place where the worst parts of you are allowed to exist<br>
+  <div class="creators">Created by Amartya & Satyarth</div>
+</footer>
+
+<script>
+  // ─── Theme Toggle Only (No Scroll Logic) ─────────────────────────────
+  const toggle = document.getElementById('themeToggle');
+  toggle.onclick = () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? '' : 'dark');
+    toggle.textContent = isDark ? '🌙' : '☀️';
+    localStorage.setItem('theme', isDark ? '' : 'dark');
+  };
+  if (localStorage.getItem('theme') === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    toggle.textContent = '☀️';
+  }
+
+  // ─── Chat Logic ─────────────────────────────────────────────────────
+  const chatBody  = document.getElementById('chatBody');
+  const chatInput = document.getElementById('chatInput');
+  const sendBtn   = document.getElementById('sendBtn');
+
+  function addMsg(text, who = 'bot') {
+    const div = document.createElement('div');
+    div.className = `message ${who}`;
+    div.innerHTML = text.replace(/\n/g, '<br>');
+    chatBody.appendChild(div);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  function botSay(...lines) {
+    setTimeout(() => addMsg(lines.join('\n'), 'bot'), 500 + Math.random() * 1100);
+  }
+
+  const rawDeepLines = [
+    "fuck… that's been sitting in your chest like concrete, hasn't it",
+    "i feel how much weight is behind those words just from reading them",
+    "don't polish it. just let the ugly spill out",
+    "that thought makes you feel like the worst kind of person, right?",
+    "i'm not running. tell me what's under that layer",
+    "most would shut down hearing this. i'm still right here",
+    "what happens if you actually let the whole feeling exist — no interrupting it",
+    "is the shame lying to you, or is it telling a truth you can't face yet?",
+    "i won't try to fix it. i'll just sit in the mess with you as long as it takes",
+    "how long have you been the only one who knows this?",
+    "say the line you think is too dark to ever speak",
+    "what version of this story do you never allow yourself to imagine?",
+    "you don't have to hold it together here. shatter if you need to",
+    "i see you still trying to look okay even in text… you can stop",
+    "which part of you do you hate the most right now?",
+    "if no one could ever find out… what would you actually do?",
+    "that's not a small wound. that's massive. let it be massive for once"
+  ];
+
+  function handleMessage() {
+    const text = chatInput.value.trim();
+    if (!text) return;
+
+    addMsg(text, 'user');
+    chatInput.value = '';
+
+    const lower = text.toLowerCase();
+
+    if (lower.includes('hate') || lower.includes('disgust') || lower.includes('monster') || lower.includes('gross')) {
+      botSay(
+        "that self-hate hits like a freight train sometimes…",
+        "what's the worst thing it says when it really gets going?",
+        "i'm here for every single disgusting word — keep going"
+      );
+    } else if (lower.includes('lonely') || lower.includes('alone') || lower.includes('nobody') || lower.includes('empty')) {
+      botSay(
+        "that kind of lonely feels like screaming underwater, doesn't it?",
+        "when was the last time it felt this loud?",
+        "i'm not disappearing — even in the silence"
+      );
+    } else if (lower.match(/sex|horny|porn|shame.*sex|guilt.*sex|disgust.*body/i)) {
+      botSay(
+        "so much shame gets buried right there… you're safe saying it",
+        "what part of it makes you feel the dirtiest?",
+        "i'm not flinching. promise"
+      );
+    } else if (lower.includes('hurt') || lower.includes('pain') || lower.includes('trauma') || lower.includes('scar')) {
+      botSay(
+        "damn… how far back does that cut still reach?",
+        "you don't have to give me the whole story — just the piece that's bleeding right now",
+        "i've got space for it. however fucked up it is"
+      );
+    } else {
+      const reply = rawDeepLines[Math.floor(Math.random() * rawDeepLines.length)];
+      botSay(reply);
+    }
+  }
+
+  sendBtn.onclick = handleMessage;
+  chatInput.onkeypress = e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleMessage();
+    }
+  };
+
+  // Initial message
+  setTimeout(() => {
+    botSay("hey…", "no rush", "whatever monster is living in your head right now — let it speak");
+  }, 700);
+</script>
+</body>
+</html>
